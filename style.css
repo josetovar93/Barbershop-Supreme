@@ -23,7 +23,7 @@ body {
     background-repeat: no-repeat;
     background-image: url('./assets/gemini-generated.webp');
     overscroll-behavior: none;
-    background-color:#1c1c1e ;
+    background-color:#1b1b1d ;
 
     color: var(--blanco-puro);
     font-family: var(--fuente-elegante);
