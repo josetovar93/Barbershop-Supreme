@@ -33,6 +33,20 @@ const notificacion = document.getElementById('notificacion');
 const textoNotificacion = document.getElementById('notificacion-mensaje');
 const btnWhatsapp = document.getElementById('btn-whatsapp-confirmar');
 
+// Endereço que aparece no evento do calendário (troque pelo endereço real da barbearia)
+const localBarberia = "Barbershop Supreme, Louveira - SP";
+
+// Botão "Adicionar ao calendário": criado aqui e colocado logo abaixo do botão do WhatsApp
+const btnCalendario = document.createElement('button');
+btnCalendario.type = 'button';
+btnCalendario.className = 'boton-whatsapp-aviso';
+btnCalendario.textContent = 'Adicionar ao calendário 📅';
+btnCalendario.style.display = 'none';
+btnCalendario.style.border = 'none';
+btnCalendario.style.cursor = 'pointer';
+btnCalendario.style.fontFamily = 'inherit';
+btnWhatsapp.insertAdjacentElement('afterend', btnCalendario);
+
 
 // Recalcular horarios automáticamente
 selectServicio.addEventListener('change', calcularHorariosDisponibles);
@@ -217,6 +231,7 @@ function avisarDomingo() {
     );
 
     btnWhatsapp.style.display = 'none';
+    btnCalendario.style.display = 'none';
 
     setTimeout(() => {
         notificacion.classList.remove('mostrar');
@@ -377,6 +392,64 @@ function iniciarFormulario() {
 }
 
 
+// ADICIONAR AO CALENDÁRIO (arquivo .ics com alarme de 30 min)
+
+// Texto dentro de um .ics precisa escapar \ ; , e quebras de linha
+function escaparICS(texto) {
+    return String(texto)
+        .replace(/\\/g, '\\\\')
+        .replace(/;/g, '\\;')
+        .replace(/,/g, '\\,')
+        .replace(/\r?\n/g, '\\n');
+}
+
+// "2026-12-07" + "10:00" -> "20261207T100000" (horário local, sem fuso)
+function formatoICS(fecha, hora) {
+    return fecha.replace(/-/g, '') + 'T' + hora.replace(':', '') + '00';
+}
+
+function descargarICS(evento) {
+
+    const dtstamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+
+    const lineas = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Barbershop Supreme//Agendamento//PT-BR',
+        'CALSCALE:GREGORIAN',
+        'METHOD:PUBLISH',
+        'BEGIN:VEVENT',
+        `UID:${Date.now()}-${Math.random().toString(36).slice(2)}@barbershop-supreme`,
+        `DTSTAMP:${dtstamp}`,
+        `DTSTART:${formatoICS(evento.fecha, evento.inicio)}`,
+        `DTEND:${formatoICS(evento.fecha, evento.fin)}`,
+        `SUMMARY:${escaparICS('Barbershop Supreme - ' + evento.servicio)}`,
+        `DESCRIPTION:${escaparICS('Barbeiro: ' + evento.barbero + '\nHorário: ' + evento.inicio + ' hs')}`,
+        `LOCATION:${escaparICS(localBarberia)}`,
+        'BEGIN:VALARM',
+        'TRIGGER:-PT30M',
+        'ACTION:DISPLAY',
+        `DESCRIPTION:${escaparICS('Seu horário na Barbershop Supreme é em 30 minutos')}`,
+        'END:VALARM',
+        'END:VEVENT',
+        'END:VCALENDAR'
+    ];
+
+    // O padrão .ics exige quebra de linha \r\n
+    const blob = new Blob([lineas.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+
+    const enlace = document.createElement('a');
+    enlace.href = url;
+    enlace.download = 'agendamento-barbershop-supreme.ics';
+    document.body.appendChild(enlace);
+    enlace.click();
+    enlace.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+
 // REGISTRAR CITA
 
 async function registrarCita(e) {
@@ -522,6 +595,16 @@ Gostaria de confirmar meu agendamento:
             urlWhatsApp
         );
 
+        // Botão do calendário com os dados deste agendamento
+        btnCalendario.onclick = () => descargarICS({
+            servicio: nombreServicio.split(' (')[0],
+            barbero: barbero,
+            fecha: fecha,
+            inicio: horaInicio,
+            fin: horaFin
+        });
+        btnCalendario.style.display = 'inline-block';
+
 
         formulario.reset();
 
@@ -567,7 +650,7 @@ function mostrarAvisoExito(mensaje, urlWhatsApp) {
 
         ocultarAvisoExito();
 
-    }, 10000);
+    }, 20000);
 
 }
 
