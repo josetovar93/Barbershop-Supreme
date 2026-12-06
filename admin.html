@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Painel Admin-Supreme Barbershop</title>
+    <title>Painel Admin - Supreme Barbershop</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,99 +15,35 @@
 
 <body>
 
-
-
-
+    <!-- CABEÇALHO -->
     <header class="admin-header">
-        <h1>Painel de Controle</h1>
-        <p>Gerenciamento de horários e agenda em tempo real</p>
-        <button id="logout-btn">Sair</button>
-
-        <style>
-            #logout-btn {
-                background: #ff3b3b;
-                color: white;
-                border: none;
-                padding: 10px 16px;
-                border-radius: 10px;
-                font-size: 14px;
-                cursor: pointer;
-                transition: 0.3s;
-                font-weight: 600;
-                margin-top: 12px;
-                position: relative;
-            }
-
-            #logout-btn:hover {
-                background: #e60000;
-                transform: scale(1.05);
-            }
-        </style>
+        <div>
+            <h1>Painel de Controle</h1>
+            <p>Horários e agenda em tempo real</p>
+        </div>
+        <button id="logout-btn" type="button">Sair</button>
     </header>
-
-
-
-<section class="tabla-contenedor">
-  <h2>Bloquear horário</h2>
-
-  <label for="bloq-barbero">Barbeiro</label>
-  <select id="bloq-barbero">
-    <option value="david">david</option>
-    <option value="Miguel">Miguel</option>
-    <option value="todos">Todos os barbeiros</option>
-  </select>
-
-  <label for="bloq-fecha">Data</label>
-  <input type="date" id="bloq-fecha">
-
-  <label for="bloq-tipo">Tipo de bloqueio</label>
-  <select id="bloq-tipo">
-    <option value="horario">Só um horário (almoço, diligência)</option>
-    <option value="dia">Dia inteiro (folga)</option>
-  </select>
-
-  <label for="bloq-inicio">Início</label>
-  <input type="time" id="bloq-inicio">
-  <label for="bloq-fin">Fim</label>
-  <input type="time" id="bloq-fin">
-  <label for="bloq-motivo">Motivo (opcional)</label>
-  <input type="text" id="bloq-motivo" placeholder="Motivo (ex: almoço)">
-
-  <button id="btn-bloquear">Bloquear</button>
-</section>
-
-<section class="tabla-contenedor">
-  <h2>Bloqueios ativos</h2>
-  <table class="tabla-citas">
-    <thead>
-      <tr><th>Barbeiro</th><th>Data</th><th>Período</th><th>Motivo</th><th>Ação</th></tr>
-    </thead>
-    <tbody id="lista-bloqueios"></tbody>
-  </table>
-</section>
-
-
 
     <main class="admin-container">
 
-
+        <!-- MÉTRICAS E FILTROS -->
         <section class="metricas">
             <div class="tarjeta-metrica">
-                <h3>Total de Horários</h3>
+                <h3>Total de agendamentos</h3>
                 <p id="total-citas">0</p>
             </div>
 
             <div class="tarjeta-metrica">
-                <h3>Filtrar por Barbeiro</h3>
+                <h3>Barbeiro</h3>
                 <select id="filtro-barbero">
-                    <option value="todos">Todos os profissionais</option>
+                    <option value="todos">Todos</option>
                     <option value="david">david</option>
                     <option value="Miguel">Miguel</option>
                 </select>
             </div>
 
             <div class="tarjeta-metrica filtro-fechas-contenedor">
-                <h3>Filtrar por Período</h3>
+                <h3>Período</h3>
                 <div class="grupo-botones-fecha">
                     <button type="button" id="btn-filtro-hoje" class="btn-fecha-rapido activo">Hoje</button>
                     <button type="button" id="btn-filtro-amanha" class="btn-fecha-rapido">Amanhã</button>
@@ -120,11 +56,9 @@
             </div>
         </section>
 
-
-
-
+        <!-- LISTA DE AGENDAMENTOS (no celular cada linha vira um cartão) -->
         <section class="tabla-contenedor">
-            <h2>Lista de Agendamentos</h2>
+            <h2>Agendamentos</h2>
             <table class="tabla-citas">
                 <thead>
                     <tr>
@@ -137,21 +71,83 @@
                         <th>Ação</th>
                     </tr>
                 </thead>
+                <tbody id="lista-citas-body"></tbody>
+            </table>
+        </section>
 
-                <tbody id="lista-citas-body">
+        <!-- BLOQUEAR HORÁRIO (recolhível: no celular começa fechado) -->
+        <details class="tabla-contenedor painel-bloqueio" id="painel-bloqueio">
+            <summary>Bloquear horário</summary>
 
+            <div class="form-bloqueio">
+                <div class="campo campo--full">
+                    <label for="bloq-barbero">Barbeiro</label>
+                    <select id="bloq-barbero">
+                        <option value="david">david</option>
+                        <option value="Miguel">Miguel</option>
+                        <option value="todos">Todos os barbeiros</option>
+                    </select>
+                </div>
 
+                <div class="campo campo--full">
+                    <label for="bloq-fecha">Data</label>
+                    <input type="date" id="bloq-fecha">
+                </div>
 
-                </tbody>
+                <div class="campo campo--full">
+                    <label for="bloq-tipo">Tipo de bloqueio</label>
+                    <select id="bloq-tipo">
+                        <option value="horario">Só um horário (almoço, diligência)</option>
+                        <option value="dia">Dia inteiro (folga)</option>
+                    </select>
+                </div>
 
+                <div class="campo">
+                    <label for="bloq-inicio">Início</label>
+                    <input type="time" id="bloq-inicio">
+                </div>
+
+                <div class="campo">
+                    <label for="bloq-fin">Fim</label>
+                    <input type="time" id="bloq-fin">
+                </div>
+
+                <div class="campo campo--full campo--motivo">
+                    <label for="bloq-motivo">Motivo (opcional)</label>
+                    <input type="text" id="bloq-motivo" placeholder="Ex: almoço">
+                </div>
+
+                <button id="btn-bloquear" type="button">Bloquear</button>
+            </div>
+        </details>
+
+        <!-- BLOQUEIOS ATIVOS -->
+        <section class="tabla-contenedor">
+            <h2>Bloqueios ativos</h2>
+            <table class="tabla-citas">
+                <thead>
+                    <tr>
+                        <th>Barbeiro</th>
+                        <th>Data</th>
+                        <th>Período</th>
+                        <th>Motivo</th>
+                        <th>Ação</th>
+                    </tr>
+                </thead>
+                <tbody id="lista-bloqueios"></tbody>
             </table>
         </section>
 
     </main>
 
+    <!-- Abre o painel de bloqueio automaticamente só no computador -->
+    <script>
+        if (window.matchMedia("(min-width: 769px)").matches) {
+            document.getElementById("painel-bloqueio").open = true;
+        }
+    </script>
 
-    <!--  integracao com firebase  -->
-
+    <!-- INTEGRAÇÃO COM FIREBASE (sem alterações) -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
         import { getFirestore, collection, onSnapshot, doc, deleteDoc, query, orderBy, addDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -193,7 +189,6 @@
             });
         }
     </script>
-
 
     <script type="module" src="admin-script.js"></script>
 

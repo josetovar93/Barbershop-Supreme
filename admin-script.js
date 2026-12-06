@@ -136,7 +136,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <td>${escaparHTML(cita.barbero)}</td>
                 <td>${escaparHTML(cita.servicio || 'No especificado')}</td>
                 <td>
-                    <button class="btn-eliminar" data-id="${escaparHTML(cita.id)}">Apagar ❌</button>
+                    <button class="btn-eliminar" data-id="${escaparHTML(cita.id)}">Apagar </button>
                 </td>
             `;
             listaCitasBodySeguro.appendChild(fila);
@@ -176,7 +176,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <td>${periodo}</td>
                 <td>${escaparHTML(b.motivo) || '—'}</td>
                 <td>
-                    <button class="btn-remover-bloqueio" data-id="${escaparHTML(b.id)}">Remover ❌</button>
+                    <button class="btn-remover-bloqueio" data-id="${escaparHTML(b.id)}">Remover </button>
                 </td>
             `;
             listaBloqueios.appendChild(fila);
