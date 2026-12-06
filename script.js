@@ -4,8 +4,8 @@ const horaApertura = "08:00";
 
     
     const fotosBarberos = {
-   david: "assets/walter.jpg",
-    Miguel: "assets/jhonny.jpg"
+   walter: "assets/walter.jpg",
+    jhonny: "assets/jhonny.jpg"
     };
 
     // Array que se sincroniza automáticamente con Firebase  

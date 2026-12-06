@@ -43,10 +43,11 @@ body {
 /* ---------- 3. Cabeçalho ---------- */
 .admin-header {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+    flex-direction: column;      /* empilha: título, texto e botão, um embaixo do outro */
+    align-items: center;         /* centraliza na horizontal */
+    justify-content: center;     /* centraliza na vertical */
+    text-align: center;          /* centraliza o texto quando quebra em várias linhas */
+    gap: 6px;
     padding: 18px 16px;
     background-color: var(--surface);
     border-bottom: 2px solid var(--accent);
@@ -63,6 +64,7 @@ body {
 }
 
 #logout-btn {
+    
     background: transparent;
     color: var(--danger);
     border: 1px solid var(--danger);
@@ -73,6 +75,9 @@ body {
     font-weight: 600;
     cursor: pointer;
     transition: background-color 0.2s, color 0.2s;
+
+    align-self: flex-end;   /* encosta o botão no lado esquerdo */
+    order: -1;
 }
 
 #logout-btn:hover {
