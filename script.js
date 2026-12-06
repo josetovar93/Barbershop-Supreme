@@ -36,16 +36,28 @@ const btnWhatsapp = document.getElementById('btn-whatsapp-confirmar');
 // Endereço que aparece no evento do calendário (troque pelo endereço real da barbearia)
 const localBarberia = "Barbershop Supreme, Louveira - SP";
 
-// Botão "Adicionar ao calendário": criado aqui e colocado logo abaixo do botão do WhatsApp
-const btnCalendario = document.createElement('button');
-btnCalendario.type = 'button';
-btnCalendario.className = 'boton-whatsapp-aviso';
-btnCalendario.textContent = 'Adicionar ao calendário 📅';
-btnCalendario.style.display = 'none';
-btnCalendario.style.border = 'none';
-btnCalendario.style.cursor = 'pointer';
-btnCalendario.style.fontFamily = 'inherit';
-btnWhatsapp.insertAdjacentElement('afterend', btnCalendario);
+// Botões "Adicionar ao calendário": ficam num bloco logo abaixo do botão do WhatsApp
+function crearBotonAviso(texto) {
+    const boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = 'boton-whatsapp-aviso';   // reaproveita o estilo do botão do WhatsApp
+    boton.textContent = texto;
+    boton.style.border = 'none';
+    boton.style.cursor = 'pointer';
+    boton.style.fontFamily = 'inherit';
+    return boton;
+}
+
+const bloqueCalendario = document.createElement('div');
+bloqueCalendario.style.display = 'none';
+bloqueCalendario.style.flexDirection = 'column';
+bloqueCalendario.style.alignItems = 'center';
+
+const btnGoogle = crearBotonAviso('Adicionar ao Google Agenda 📅');
+const btnCalendario = crearBotonAviso('Apple / Outlook (.ics)');
+
+bloqueCalendario.append(btnGoogle, btnCalendario);
+btnWhatsapp.insertAdjacentElement('afterend', bloqueCalendario);
 
 
 // Recalcular horarios automáticamente
@@ -231,7 +243,7 @@ function avisarDomingo() {
     );
 
     btnWhatsapp.style.display = 'none';
-    btnCalendario.style.display = 'none';
+    bloqueCalendario.style.display = 'none';
 
     setTimeout(() => {
         notificacion.classList.remove('mostrar');
@@ -408,6 +420,26 @@ function formatoICS(fecha, hora) {
     return fecha.replace(/-/g, '') + 'T' + hora.replace(':', '') + '00';
 }
 
+function esIOS() {
+    return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
+// Abre a tela "Novo evento" do Google Agenda já preenchida (sem baixar arquivo)
+function abrirGoogleAgenda(evento) {
+
+    const parametros = new URLSearchParams({
+        action: 'TEMPLATE',
+        text: 'Barbershop Supreme - ' + evento.servicio,
+        dates: formatoICS(evento.fecha, evento.inicio) + '/' + formatoICS(evento.fecha, evento.fin),
+        details: 'Barbeiro: ' + evento.barbero + '\nHorário: ' + evento.inicio + ' hs',
+        location: localBarberia,
+        ctz: 'America/Sao_Paulo'
+    });
+
+    window.open('https://calendar.google.com/calendar/render?' + parametros.toString(), '_blank', 'noopener');
+}
+
 function descargarICS(evento) {
 
     const dtstamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
@@ -436,7 +468,15 @@ function descargarICS(evento) {
     ];
 
     // O padrão .ics exige quebra de linha \r\n
-    const blob = new Blob([lineas.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+    const contenido = lineas.join('\r\n');
+
+    // iPhone/iPad: abrir como "data:" faz o Safari mostrar a tela de adicionar ao Calendário
+    if (esIOS()) {
+        window.location.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(contenido);
+        return;
+    }
+
+    const blob = new Blob([contenido], { type: 'text/calendar;charset=utf-8' });
     const url = URL.createObjectURL(blob);
 
     const enlace = document.createElement('a');
@@ -596,14 +636,17 @@ Gostaria de confirmar meu agendamento:
         );
 
         // Botão do calendário com os dados deste agendamento
-        btnCalendario.onclick = () => descargarICS({
+        const eventoCalendario = {
             servicio: nombreServicio.split(' (')[0],
             barbero: barbero,
             fecha: fecha,
             inicio: horaInicio,
             fin: horaFin
-        });
-        btnCalendario.style.display = 'inline-block';
+        };
+
+        btnGoogle.onclick = () => abrirGoogleAgenda(eventoCalendario);
+        btnCalendario.onclick = () => descargarICS(eventoCalendario);
+        bloqueCalendario.style.display = 'flex';
 
 
         formulario.reset();
