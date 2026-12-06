@@ -178,7 +178,7 @@ html {
 }
 
 .agendamiento {
-background-color: rgba(14, 13, 13, 0.623); 
+background-color: rgba(15, 15, 15, 0.719); 
   
   /* Soporte oficial para Safari en iPhone */
   -webkit-backdrop-filter: blur(1.5px) saturate(140%); 
