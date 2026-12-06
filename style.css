@@ -729,3 +729,86 @@ input[type="date"]::-webkit-calendar-picker-indicator {
         font-size: 2.5rem;
     }
 }
+
+
+
+
+/* ===== Painel de disponibilidade dos barbeiros (cole no FINAL do style.css) ===== */
+.campo-disponibilidade { grid-column: 1 / -1; }
+
+#painel-disponibilidade {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.disp-barbero {
+    background: rgba(26, 25, 25, 0.55);
+    border: 1px solid rgba(160, 159, 157, 0.288);
+    border-radius: 10px;
+    padding: 12px;
+}
+
+.disp-sin-horarios { opacity: 0.55; }
+
+.disp-cabecera {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.disp-cabecera img {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid #605d5de9;
+}
+
+.disp-cabecera strong {
+    display: block;
+    text-transform: capitalize;
+    color: var(--texto-secundario);
+}
+
+.disp-cabecera span {
+    font-size: 0.8rem;
+    color: var(--dorado-brillante);
+}
+
+.disp-sin-horarios .disp-cabecera span { color: #c9c6c6ab; }
+
+.disp-horarios {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-height: 112px;
+    overflow-y: auto;
+}
+
+.disp-hora {
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--texto-secundario);
+    border: 1px solid rgba(160, 159, 157, 0.4);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-family: var(--fuente-elegante);
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.disp-hora:hover { border-color: var(--dorado-premium); }
+
+.disp-hora.activo {
+    background: var(--dorado-premium);
+    color: #0a0a0a;
+    border-color: var(--dorado-premium);
+    font-weight: 700;
+}
+
+.disp-vacio {
+    font-size: 0.85rem;
+    color: #c9c6c6ab;
+}

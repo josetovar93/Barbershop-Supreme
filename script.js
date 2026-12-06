@@ -1,5 +1,5 @@
 const horaApertura = "08:00";
-    const horaCierre = "20:00";
+    const horaCierre = "19:00";
     const bloqueMinimo = 15; 
 
     
@@ -171,169 +171,206 @@ function mostrarFotoBarbero() {
 
 }
 
+// Devolve os horários livres ("08:00", "08:15"...) de um barbeiro numa data.
+// É usada pelo painel de disponibilidade E pela lista de horários do formulário.
+function obtenerHorariosLibres(barbero, fecha, duracion) {
+
+    let minInicio = horaAMinutos(horaApertura);
+    const minFin = horaAMinutos(horaCierre);
+
+    // Se for hoje, começa no próximo bloco de 15 min depois de agora
+    if (fecha === obtenerFechaHoy()) {
+        const ahora = new Date();
+        const minActual = (ahora.getHours() * 60) + ahora.getMinutes();
+
+        if (minActual > minInicio) {
+            minInicio = Math.ceil(minActual / bloqueMinimo) * bloqueMinimo;
+        }
+    }
+
+    // Agendamentos do barbeiro + bloqueios dele (ou de "todos") nessa data
+    const ocupados = [
+        ...citasReservadas.filter(c => c.barbero === barbero && c.fecha === fecha),
+        ...bloqueiosAtivos.filter(b => (b.barbero === barbero || b.barbero === "todos") && b.fecha === fecha)
+    ]
+        .filter(o => o.inicio && o.fin)
+        .map(o => ({ inicio: horaAMinutos(o.inicio), fin: horaAMinutos(o.fin) }));
+
+    const libres = [];
+
+    for (let t = minInicio; t + duracion <= minFin; t += bloqueMinimo) {
+        const choca = ocupados.some(o => t < o.fin && (t + duracion) > o.inicio);
+        if (!choca) libres.push(minutosAHora(t));
+    }
+
+    return libres;
+}
+
+
+function avisarDomingo() {
+
+    notificacion.classList.add('alerta-roja');
+
+    mostrarAvisoExito(
+        '<strong>Barbearia Fechada</strong><br>Não trabalhamos aos domingos. Por favor, selecione outro dia.',
+        "#"
+    );
+
+    btnWhatsapp.style.display = 'none';
+
+    setTimeout(() => {
+        notificacion.classList.remove('mostrar');
+        notificacion.classList.remove('alerta-roja');
+        btnWhatsapp.style.display = 'inline-block';
+    }, 5000);
+}
+
+
+// PAINEL DE DISPONIBILIDADE: um cartão por barbeiro com os horários livres
+
+const painelDisponibilidade = document.getElementById('painel-disponibilidade');
+
+function renderizarDisponibilidade() {
+
+    if (!painelDisponibilidade) return;
+
+    const fecha = inputFecha.value;
+    const duracion = parseInt(selectServicio.value);
+
+    painelDisponibilidade.innerHTML = '';
+
+    if (!fecha || !duracion) {
+        painelDisponibilidade.innerHTML =
+            '<p class="disp-vacio">Escolha um serviço e uma data para ver a disponibilidade.</p>';
+        return;
+    }
+
+    Object.keys(fotosBarberos).forEach((barbero) => {
+
+        const libres = obtenerHorariosLibres(barbero, fecha, duracion);
+
+        const tarjeta = document.createElement('div');
+        tarjeta.className = libres.length ? 'disp-barbero' : 'disp-barbero disp-sin-horarios';
+
+        const cabecera = document.createElement('div');
+        cabecera.className = 'disp-cabecera';
+
+        const foto = document.createElement('img');
+        foto.src = fotosBarberos[barbero];
+        foto.alt = barbero;
+
+        const info = document.createElement('div');
+        const nombre = document.createElement('strong');
+        nombre.textContent = barbero;
+        const estado = document.createElement('span');
+        estado.textContent = libres.length
+            ? `Disponível • próximo horário: ${libres[0]}`
+            : 'Sem horários neste dia';
+
+        info.append(nombre, estado);
+        cabecera.append(foto, info);
+        tarjeta.appendChild(cabecera);
+
+        if (libres.length) {
+            const grade = document.createElement('div');
+            grade.className = 'disp-horarios';
+
+            libres.forEach((hora) => {
+                const boton = document.createElement('button');
+                boton.type = 'button';
+                boton.textContent = hora;
+                boton.className = (selectBarbero.value === barbero && selectHorario.value === hora)
+                    ? 'disp-hora activo'
+                    : 'disp-hora';
+                boton.addEventListener('click', () => elegirHorario(barbero, hora));
+                grade.appendChild(boton);
+            });
+
+            tarjeta.appendChild(grade);
+        }
+
+        painelDisponibilidade.appendChild(tarjeta);
+    });
+}
+
+// Clique num horário do painel: preenche barbeiro + horário no formulário
+function elegirHorario(barbero, hora) {
+    selectBarbero.value = barbero;
+    mostrarFotoBarbero();
+    calcularHorariosDisponibles();
+    selectHorario.value = hora;
+    renderizarDisponibilidade();
+}
+
+
 function calcularHorariosDisponibles() {
 
+    // 1) Domingo = barbearia fechada
+    if (inputFecha.value && new Date(inputFecha.value + 'T00:00:00').getDay() === 0) {
+        avisarDomingo();
+        inputFecha.value = "";
+    }
+
+    // 2) Atualiza o painel de disponibilidade
+    renderizarDisponibilidade();
+
+    // 3) Atualiza a lista de horários do formulário
     const servicio = selectServicio.value;
     const barbero = selectBarbero.value;
     const fecha = inputFecha.value;
+
     if (!servicio || !barbero || !fecha) {
-
-        selectHorario.innerHTML =
-            '<option value="">Selecciona servicio, barbero y fecha</option>';
-
+        selectHorario.innerHTML = '<option value="">Selecione serviço, barbeiro e data</option>';
         return;
-
     }
 
-    const fechaObjeto = new Date(fecha + 'T00:00:00');
-    const diaSemana = fechaObjeto.getDay();
-    if (diaSemana === 0) {
+    const horarioAnterior = selectHorario.value;
+    const libres = obtenerHorariosLibres(barbero, fecha, parseInt(servicio));
 
-        const mensajeDomingo = `
-            <strong>Barbearia Fechada</strong><br>
-              Não trabalhamos aos domingos.
-              Por favor, selecione outro dia.
-        `;
+    selectHorario.innerHTML = libres.length
+        ? '<option value="">Selecione um horário</option>'
+        : '<option value="">Sem horários disponíveis neste dia</option>';
 
-        notificacion.classList.add('alerta-roja');
+    libres.forEach((hora) => {
+        const opcion = document.createElement('option');
+        opcion.value = hora;
+        opcion.textContent = hora;
+        selectHorario.appendChild(opcion);
+    });
 
-        mostrarAvisoExito(mensajeDomingo, "#");
-
-        btnWhatsapp.style.display = 'none';
-
-        setTimeout(() => {
-
-            notificacion.classList.remove('mostrar');
-            notificacion.classList.remove('alerta-roja');
-
-            btnWhatsapp.style.display = 'inline-block';
-
-        }, 5000);
-
-        inputFecha.value = "";
-
-        selectHorario.innerHTML =
-            '<option value="">Selecione um serviço e uma data primeiro</option>';
-
-        return;
-
-    }
-
-
-    const duracionServicio = parseInt(servicio);
-
-    selectHorario.innerHTML =
-        '<option value="">Selecciona un horario</option>';
-
-    let minInicio = horaAMinutos(horaApertura);
-
-    const minFin = horaAMinutos(horaCierre);
-
-    const fechaHoyStr = obtenerFechaHoy();
-
-    if (fecha === fechaHoyStr) {
-
-        const hoy = new Date();
-
-        const horaActual = `${String(hoy.getHours()).padStart(2, '0')}:${String(hoy.getMinutes()).padStart(2, '0')}`;
-
-        const minActual = horaAMinutos(horaActual);
-
-        if (minActual > minInicio) {
-
-            minInicio = minActual;
-
-        }
-
-    }
-
-    // RECORRER HORARIOS DISPONIBLES
-    
-    for (
-
-        let tiempoActual = minInicio;
-
-        tiempoActual + duracionServicio <= minFin;
-
-        tiempoActual += bloqueMinimo
-
-    ) {
-
-        const tiempoFinServicio =
-            tiempoActual + duracionServicio;
-
-        let horarioLibre = true;
-
-        // Revisar colisiones con citas existentes
-        for (let cita of citasReservadas) {
-
-            if (
-                cita.barbero === barbero &&
-                cita.fecha === fecha
-            ) {
-
-                const citaInicio =
-                    horaAMinutos(cita.inicio);
-
-                const citaFin =
-                    horaAMinutos(cita.fin);
-
-                // Detectar choque de horarios
-                if (
-
-                    tiempoActual < citaFin &&
-                    tiempoFinServicio > citaInicio
-
-                ) {
-
-                    horarioLibre = false;
-
-                    break;
-
-                }
-
-            }
-
-        }
-        
-
-        // Revisar bloqueios do admin (folga, almoço, ausência)
-        if (horarioLibre) {
-            for (const bloq of bloqueiosAtivos) {
-                const aplicaAoBarbeiro = bloq.barbero === barbero || bloq.barbero === "todos";
-
-                if (aplicaAoBarbeiro && bloq.fecha === fecha) {
-                    if (
-                        tiempoActual < horaAMinutos(bloq.fin) &&
-                        tiempoFinServicio > horaAMinutos(bloq.inicio)
-                    ) {
-                        horarioLibre = false;
-                        break;
-                    }
-                }
-            }
-        }
-
-        if (horarioLibre) {
-
-            const opcion = document.createElement('option');
-
-            opcion.value = minutosAHora(tiempoActual);
-
-            opcion.textContent = minutosAHora(tiempoActual);
-
-            selectHorario.appendChild(opcion);
-
-        }
-
-    
-    }
-
-    // Se tudo estiver ocupado ou bloqueado, avisa o cliente
-    if (selectHorario.options.length === 1) {
-        selectHorario.innerHTML = '<option value="">Sem horários disponíveis neste dia</option>';
+    // Mantém a escolha do cliente se o horário continuar livre
+    if (libres.includes(horarioAnterior)) {
+        selectHorario.value = horarioAnterior;
     }
 }
+
+
+// Primeiro dia aberto que ainda tenha horário (pula domingo e dia já encerrado)
+function fechaInicial() {
+
+    const d = new Date();
+    const primerBarbero = Object.keys(fotosBarberos)[0];
+
+    for (let i = 0; i < 7; i++) {
+        const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+        if (d.getDay() !== 0 && obtenerHorariosLibres(primerBarbero, iso, 30).length > 0) {
+            return iso;
+        }
+        d.setDate(d.getDate() + 1);
+    }
+
+    return obtenerFechaHoy();
+}
+
+// Estado inicial: corte de 30 min + primeira data com horários, para o painel já mostrar algo
+function iniciarFormulario() {
+    restringirCalendario();
+    selectServicio.value = "30";
+    inputFecha.value = fechaInicial();
+    calcularHorariosDisponibles();
+}
+
 
 // REGISTRAR CITA
 
@@ -483,6 +520,8 @@ Gostaria de confirmar meu agendamento:
 
         formulario.reset();
 
+        iniciarFormulario();
+
         calcularHorariosDisponibles();
 
         contenedorFoto.classList.remove('mostrar-foto');
@@ -570,4 +609,4 @@ function efectoScroll() {
 
 
 
-restringirCalendario();
+iniciarFormulario();
