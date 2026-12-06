@@ -1,6 +1,4 @@
-
-
-     const horaApertura = "08:00";
+const horaApertura = "08:00";
     const horaCierre = "20:00";
     const bloqueMinimo = 15; 
 
@@ -13,6 +11,9 @@
     // Array que se sincroniza automáticamente con Firebase  
 
 let citasReservadas = [];
+
+// Bloqueios criados no painel admin (folgas, almoço, ausências)
+let bloqueiosAtivos = [];
 
 
 const formulario = document.getElementById('formulario');
@@ -75,6 +76,24 @@ if (window.onSnapshot && window.collection && window.db) {
 
     console.error("Firebase no está disponible.");
 
+}
+
+
+// FIREBASE - BLOQUEIOS (sincronização em tempo real)
+
+if (window.onSnapshot && window.collection && window.db) {
+
+    window.onSnapshot(
+        window.collection(window.db, "bloqueios"),
+
+        (snapshot) => {
+            bloqueiosAtivos = [];
+            snapshot.forEach((d) => bloqueiosAtivos.push(d.data()));
+            calcularHorariosDisponibles();
+        },
+
+        (error) => console.error("Erro ao ler bloqueios:", error)
+    );
 }
 
 
@@ -278,6 +297,23 @@ function calcularHorariosDisponibles() {
         }
         
 
+        // Revisar bloqueios do admin (folga, almoço, ausência)
+        if (horarioLibre) {
+            for (const bloq of bloqueiosAtivos) {
+                const aplicaAoBarbeiro = bloq.barbero === barbero || bloq.barbero === "todos";
+
+                if (aplicaAoBarbeiro && bloq.fecha === fecha) {
+                    if (
+                        tiempoActual < horaAMinutos(bloq.fin) &&
+                        tiempoFinServicio > horaAMinutos(bloq.inicio)
+                    ) {
+                        horarioLibre = false;
+                        break;
+                    }
+                }
+            }
+        }
+
         if (horarioLibre) {
 
             const opcion = document.createElement('option');
@@ -293,6 +329,10 @@ function calcularHorariosDisponibles() {
     
     }
 
+    // Se tudo estiver ocupado ou bloqueado, avisa o cliente
+    if (selectHorario.options.length === 1) {
+        selectHorario.innerHTML = '<option value="">Sem horários disponíveis neste dia</option>';
+    }
 }
 
 // REGISTRAR CITA

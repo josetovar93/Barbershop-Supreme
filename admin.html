@@ -45,6 +45,49 @@
         </style>
     </header>
 
+
+
+<section class="tabla-contenedor">
+  <h2>Bloquear horário</h2>
+
+  <label for="bloq-barbero">Barbeiro</label>
+  <select id="bloq-barbero">
+    <option value="david">david</option>
+    <option value="Miguel">Miguel</option>
+    <option value="todos">Todos os barbeiros</option>
+  </select>
+
+  <label for="bloq-fecha">Data</label>
+  <input type="date" id="bloq-fecha">
+
+  <label for="bloq-tipo">Tipo de bloqueio</label>
+  <select id="bloq-tipo">
+    <option value="horario">Só um horário (almoço, diligência)</option>
+    <option value="dia">Dia inteiro (folga)</option>
+  </select>
+
+  <label for="bloq-inicio">Início</label>
+  <input type="time" id="bloq-inicio">
+  <label for="bloq-fin">Fim</label>
+  <input type="time" id="bloq-fin">
+  <label for="bloq-motivo">Motivo (opcional)</label>
+  <input type="text" id="bloq-motivo" placeholder="Motivo (ex: almoço)">
+
+  <button id="btn-bloquear">Bloquear</button>
+</section>
+
+<section class="tabla-contenedor">
+  <h2>Bloqueios ativos</h2>
+  <table class="tabla-citas">
+    <thead>
+      <tr><th>Barbeiro</th><th>Data</th><th>Período</th><th>Motivo</th><th>Ação</th></tr>
+    </thead>
+    <tbody id="lista-bloqueios"></tbody>
+  </table>
+</section>
+
+
+
     <main class="admin-container">
 
 
@@ -78,6 +121,8 @@
         </section>
 
 
+
+
         <section class="tabla-contenedor">
             <h2>Lista de Agendamentos</h2>
             <table class="tabla-citas">
@@ -109,7 +154,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-        import { getFirestore, collection, onSnapshot, doc, deleteDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { getFirestore, collection, onSnapshot, doc, deleteDoc, query, orderBy, addDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
         import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
         const firebaseConfig = {
@@ -132,6 +177,7 @@
         window.deleteDoc = deleteDoc;
         window.query = query;
         window.orderBy = orderBy;
+        window.addDoc = addDoc;
 
         onAuthStateChanged(auth, (user) => {
             if (!user) {

@@ -328,3 +328,64 @@ select:focus, #buscar-fecha-admin:focus {
 .btn-eliminar:hover {
     background-color: #ec0303fb;
 }
+
+
+/* ===== Bloqueio de horários ===== */
+body > .tabla-contenedor {
+    max-width: 1160px;
+    margin: 0 auto 20px;
+}
+
+.tabla-contenedor > label[for^="bloq-"] {
+    display: block;
+    font-size: 12px;
+    color: #aaaaaa;
+    margin-bottom: 4px;
+}
+
+.tabla-contenedor > input[id^="bloq-"],
+.tabla-contenedor > select[id^="bloq-"] {
+    display: block;
+    width: 100%;
+    max-width: 360px;
+    margin-bottom: 12px;
+    background-color: #2c2c2c;
+    color: #ffffff;
+    border: 1px solid #3d3d3d;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    color-scheme: dark;
+}
+
+.tabla-contenedor > input[id^="bloq-"]:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+#btn-bloquear {
+    background-color: #2ecc71;
+    color: #121212;
+    border: none;
+    padding: 10px 22px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+#btn-bloquear:hover { background-color: #27ae60; }
+#btn-bloquear:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.btn-remover-bloqueio {
+    background-color: #ff3b3b;
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: 0.2s;
+}
+
+.btn-remover-bloqueio:hover { background-color: #ec0303; }
