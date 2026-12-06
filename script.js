@@ -245,7 +245,12 @@ function renderizarDisponibilidade() {
         return;
     }
 
-    Object.keys(fotosBarberos).forEach((barbero) => {
+    // Se já escolheu um barbeiro, mostra só o cartão dele; senão, mostra todos
+    const barberosAMostrar = fotosBarberos[selectBarbero.value]
+        ? [selectBarbero.value]
+        : Object.keys(fotosBarberos);
+
+    barberosAMostrar.forEach((barbero) => {
 
         const libres = obtenerHorariosLibres(barbero, fecha, duracion);
 
